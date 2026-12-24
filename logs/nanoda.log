@@ -1,0 +1,29 @@
+== nanoda Thu Dec 24 19:22:57     2026
+theorem Erdos52Registry.integer_sum_product :
+  forall (ε : Real),
+  LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → Exists
+    (fun (C : Real) =>
+    And (LT.lt (OfNat.ofNat 0) C)
+      (forall (A : Finset Int),
+      LE.le (HMul.hMul C (Real.rpow (Nat.cast (Finset.card A)) (HSub.hSub (OfNat.ofNat 2) ε)))
+        (Max.max
+          (Nat.cast
+            (Finset.card
+              (Finset.image (fun (z : Prod Int Int) => HAdd.hAdd (Prod.fst z) (Prod.snd z))
+                (SProd.sprod A A))))
+          (Nat.cast
+            (Finset.card
+              (Finset.image (fun (z : Prod Int Int) => HMul.hMul (Prod.fst z) (Prod.snd z))
+                (SProd.sprod A A))))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 112048 declarations with no errors
+exit codes 0 0 0
+== end Thu Dec 24 19:27:31     2026

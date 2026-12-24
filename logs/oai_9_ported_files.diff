@@ -1,0 +1,179 @@
+# diff -u openai/math@0a7d702 (lean/OAI/NumberTheory/...) vs jxzd123452/erdos-52-lean@82bf06a, the 9 files listed in PORT.md
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import Mathlib.Topology.Algebra.Group.Units
+ public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+ public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
+@@ -83,11 +85,15 @@
+ def deg : ℕ := v.e * v.f
+ 
+ lemma e_pos : 0 < v.e := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
++  let : AddMonoid.FG (𝓞 K) := by
++    rw [← AddGroup.fg_iff_addMonoid_fg, ← Module.Finite.iff_addGroup_fg]
++    infer_instance
+   exact Ideal.ramificationIdx_pos ..
+ 
+ lemma f_pos : 0 < v.f := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
++  let : AddMonoid.FG (𝓞 K) := by
++    rw [← AddGroup.fg_iff_addMonoid_fg, ← Module.Finite.iff_addGroup_fg]
++    infer_instance
+   exact Ideal.inertiaDeg_pos ..
+ 
+ lemma deg_pos : 0 < v.deg := Nat.mul_pos v.e_pos v.f_pos
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import OAI.NumberTheory.Transcendence.Arith.Place.Defs
+ import Mathlib.RingTheory.Valuation.Integral
+ 
+@@ -58,8 +60,8 @@
+ 
+ private lemma toNNReal_exp {b : ℝ≥0} (hb : b ≠ 0) (n : ℤ) :
+     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
+-  rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
+-  simp [WithZero.exp]
++  rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow,
++    WithZero.log_exp]
+ 
+ @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
+ 
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Geo/Spectral/Basic.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Geo/Spectral/Basic.lean
+@@ -1,6 +1,9 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import Mathlib.Topology.Spectral.Basic
++import Mathlib.Topology.WithTopology
+ 
+ public import Mathlib.Topology.Spectral.ConstructibleTopology
+ 
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import Mathlib.GroupTheory.Finiteness
+ public import Mathlib.Basic.Real.Basic
+ import Mathlib.Data.Fintype.Option
+@@ -28,7 +30,7 @@
+ /-- Gordan's lemma, here with a single inequality. -/
+ theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
+     (cut w P).FG := by
+-  obtain ⟨s, rfl⟩ := hP
++  obtain ⟨s, rfl⟩ := Submonoid.isMulFG_iff.mp hP
+   -- Use multiplicity vectors on s plus a slot for leftover weight.
+   let G := Multiplicative (Option s → ℕ)
+   have : WellQuasiOrderedLE G := inferInstanceAs (WellQuasiOrderedLE (Option s → ℕ))
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.Powers
+ public import OAI.NumberTheory.Transcendence.Schanuel.TensorHeight.FiniteGeneration
+ public import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Duality
+@@ -107,6 +109,7 @@
+       Submonoid.closure_le.mpr Set.inter_subset_right,
+       c, fun n x hx => g (ofAdd n, x) (words_iff.mp hx)⟩
+     have f := fs.inter_of_left (P.bank b)
++    apply Submonoid.isMulFG_iff.mpr
+     exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
+   · rintro _ ⟨⟨n,x⟩, ⟨hx, hn⟩, rfl⟩
+     obtain ⟨c, h⟩ := (hb n x hx).liquid
+@@ -135,7 +138,7 @@
+       (∀ n x, (n,x) ∈ B → ∀ i, P.price i x ≤ n * b i) ∧
+       ∀ n x j, issues M n x j → 0 ≤ j → x ∈ Words B n := by
+   let w : GradedTensor K S →* _ := MonoidHom.snd _ _
+-  obtain ⟨s, hs⟩ := fg_cut w fg
++  obtain ⟨s, hs⟩ := Submonoid.isMulFG_iff.mp (fg_cut w fg)
+   let B : Alpha K S := (fun t => (toAdd t.1.1, t.1.2)) '' (s : Set (GradedTensor K S))
+   have good (t) (ht : t ∈ (s : Set (GradedTensor K S))) :
+       t ∈ P.bank b ∧ 0 ≤ toAdd t.2 := by
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import Mathlib.Data.Fin.Tuple.Basic
+ public import Mathlib.Order.MinMax
+ public import Mathlib.Data.List.OfFn
+@@ -410,12 +412,12 @@
+ def partner (j x : ℕ) : ℕ := x ^^^ 2 ^ j
+ 
+ @[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x :=
+-  Nat.xor_xor_cancel_right x (2 ^ j)
++  by simp [partner, Nat.xor_assoc]
+ 
+ theorem partner_ne (j x : ℕ) : partner j x ≠ x := by
+   intro heq
+   have h := congrArg (fun y ↦ x ^^^ y) heq
+-  simp [partner] at h
++  simp [partner, ← Nat.xor_assoc] at h
+ 
+ /-- A comparator partner is a valid position in the same power-of-two array. -/
+ theorem partner_lt {b j x : ℕ} (hx : x < 2 ^ b) (hj : j < b) : partner j x < 2 ^ b :=
+--- openai/math/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
++++ erdos-52-lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
+@@ -1,8 +1,11 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostNetwork
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
+ public import Mathlib.Data.Prod.Lex
++public import Mathlib.Data.Finset.Max
+ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
+ 
+ /-!
+--- openai/math/lean/OAI/NumberTheory/Vojta/Geometry/JetCounting/MonomialCosts.lean
++++ erdos-52-lean/OAI/NumberTheory/Vojta/Geometry/JetCounting/MonomialCosts.lean
+@@ -1,7 +1,10 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import OAI.NumberTheory.Vojta.Geometry.JetCounting.TypicalMonomials
+ public import Mathlib.RingTheory.Finiteness.Subalgebra
++public import Mathlib.RingTheory.Finiteness.Basic
+ 
+ /-! Basic coefficient-cost API. -/
+ 
+--- openai/math/lean/OAI/NumberTheory/Vojta/Geometry/LogDifferential/Elimination.lean
++++ erdos-52-lean/OAI/NumberTheory/Vojta/Geometry/LogDifferential/Elimination.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++/- Ported for Lean 4.35 and its Mathlib release in the Erdős 52 Palomar branch. -/
++
+ public import OAI.NumberTheory.Vojta.Geometry.LogDifferential.FieldTower
+ public import Mathlib.FieldTheory.IsAlgClosed.Basic
+ import Mathlib.Algebra.BigOperators.Field
+@@ -382,7 +384,7 @@
+   obtain ⟨t, _, c, hc⟩ := (Submodule.mem_span_image_iff_exists_fun O).mp hm
+   let S := Submodule.span O (Set.range (fun y => l (algebraMap E K y)))
+   refine induction_on_adjoin_finset t
+-    (fun F : IntermediateField E K => m ∈ Submodule.span O (l '' (F : Set K)) → m ∈ S)
++    (motive := fun F : IntermediateField E K => m ∈ Submodule.span O (l '' (F : Set K)) → m ∈ S)
+     ?_ ?_ ?_
+   · apply Submodule.span_mono
+     rintro _ ⟨x, hx, rfl⟩

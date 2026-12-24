@@ -1,0 +1,11 @@
+python scripts/oai_blob_check.py <checkout>   (local files vs OPENAI-SOURCES.txt)
+listados 585 distintos 9 faltan 0 extra 0
+CAMBIADO OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+CAMBIADO OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
+CAMBIADO OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
+CAMBIADO OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
+CAMBIADO OAI/NumberTheory/Vojta/Geometry/LogDifferential/Elimination.lean
+CAMBIADO OAI/NumberTheory/Vojta/Geometry/JetCounting/MonomialCosts.lean
+CAMBIADO OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+CAMBIADO OAI/NumberTheory/Transcendence/Geo/Spectral/Basic.lean
+CAMBIADO OAI/NumberTheory/Transcendence/Shared/Batcher.lean

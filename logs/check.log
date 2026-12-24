@@ -1,0 +1,7 @@
+== own restatement Thu Dec 24 19:04:18     2026
+'restated_challenge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'restated_formal_conjectures' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+== leanchecker --fresh Solution Thu Dec 24 19:08:17     2026
+exit 0
+== end Thu Dec 24 19:22:57     2026
